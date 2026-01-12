@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet Tracker - 식단 관리 일기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .progress-bar-inner {
+            transition: width 0.5s ease-in-out;
+        }
+        .mood-selector input:checked + div {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-800">식단 관리 일기</h1>
+                <p class="text-slate-500">건강한 습관의 시작, 오늘 무엇을 드셨나요?</p>
+            </div>
+            <div class="text-right">
+                <button onclick="openSettings()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-bullseye mr-2"></i>목표 설정
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Form -->
+            <div class="lg:col-span-1">
+                <div class="glass-card p-6 rounded-2xl shadow-sm sticky top-8">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-plus-circle text-blue-500 mr-2"></i>기록하기
+                    </h2>
+                    <form id="dietForm" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 mb-1">날짜</label>
+                                <input type="date" id="date" required class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 mb-1">날씨</label>
+                                <select id="weather" class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                                    <option value="☀️">맑음</option>
+                                    <option value="☁️">흐림</option>
+                                    <option value="🌧️">비</option>
+                                    <option value="❄️">눈</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">기분</label>
+                            <div class="flex gap-2 mood-selector">
+                                <label class="flex-1">
+                                    <input type="radio" name="mood" value="😊" checked class="hidden">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer text-center transition">😊</div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="mood" value="😐" class="hidden">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer text-center transition">😐</div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="mood" value="😢" class="hidden">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer text-center transition">😢</div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="mood" value="😋" class="hidden">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer text-center transition">😋</div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="mood" value="🔥" class="hidden">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer text-center transition">🔥</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">구분</label>
+                            <div class="flex gap-2">
+                                <label class="flex-1 text-center">
+                                    <input type="radio" name="category" value="아침" checked class="hidden peer">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500">아침</div>
+                                </label>
+                                <label class="flex-1 text-center">
+                                    <input type="radio" name="category" value="점심" class="hidden peer">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500">점심</div>
+                                </label>
+                                <label class="flex-1 text-center">
+                                    <input type="radio" name="category" value="저녁" class="hidden peer">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500">저녁</div>
+                                </label>
+                                <label class="flex-1 text-center">
+                                    <input type="radio" name="category" value="간식" class="hidden peer">
+                                    <div class="p-2 border border-slate-200 rounded-lg cursor-pointer peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500">간식</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">음식 이름</label>
+                            <input type="text" id="foodName" placeholder="예: 닭가슴살 샐러드" required class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 mb-1">칼로리 (kcal)</label>
+                                <input type="number" id="calories" placeholder="0" required class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 mb-1">현재 몸무게 (kg)</label>
+                                <input type="number" step="0.1" id="weight" placeholder="0.0" required class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">메모</label>
+                            <textarea id="memo" rows="2" placeholder="오늘 식단에 대한 느낌을 적어보세요" class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-200 transition">
+                            기록 저장하기
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Stats & List -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card p-6 rounded-2xl shadow-sm">
+                        <h3 class="text-sm font-medium text-slate-500 mb-2">오늘 섭취 칼로리</h3>
+                        <div class="flex items-end gap-2">
+                            <span id="todayCalories" class="text-3xl font-bold text-slate-800">0</span>
+                            <span class="text-slate-500 mb-1">kcal</span>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-sm font-medium text-slate-500">목표 달성률</h3>
+                            <span id="progressText" class="text-sm font-bold text-blue-600">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3 mb-1">
+                            <div id="progressBar" class="progress-bar-inner bg-blue-500 h-3 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <p id="weightGap" class="text-xs text-slate-400">목표까지 -kg 남음</p>
+                    </div>
+                </div>
+
+                <!-- Weight Chart -->
+                <div class="glass-card p-6 rounded-2xl shadow-sm">
+                    <h3 class="text-xl font-semibold mb-4">몸무게 변화 추이</h3>
+                    <div class="h-64">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Diet Table -->
+                <div class="glass-card p-6 rounded-2xl shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold">식단 내역</h3>
+                        <div class="text-sm text-slate-400">최신순</div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-slate-400 border-b border-slate-100">
+                                    <th class="pb-3 font-medium">날짜/상태</th>
+                                    <th class="pb-3 font-medium">분류</th>
+                                    <th class="pb-3 font-medium">음식/메모</th>
+                                    <th class="pb-3 font-medium text-right">칼로리</th>
+                                    <th class="pb-3 font-medium text-right">몸무게</th>
+                                    <th class="pb-3 font-medium text-center">관리</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dietList">
+                                <!-- Items will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Settings -->
+    <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-2xl shadow-xl max-w-sm w-full">
+            <h2 class="text-2xl font-bold mb-4">목표 설정</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">시작 몸무게 (kg)</label>
+                    <input type="number" step="0.1" id="startWeightInput" class="w-full p-2 border border-slate-200 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">목표 몸무게 (kg)</label>
+                    <input type="number" step="0.1" id="targetWeightInput" class="w-full p-2 border border-slate-200 rounded-lg">
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="closeSettings()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded-lg">취소</button>
+                    <button onclick="saveSettings()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let logs = JSON.parse(localStorage.getItem('dietLogs')) || [];
+        let goals = JSON.parse(localStorage.getItem('dietGoals')) || { start: 70, target: 65 };
+        let weightChart = null;
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            updateUI();
+        });
+
+        // Form Submission
+        document.getElementById('dietForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newLog = {
+                id: Date.now(),
+                date: document.getElementById('date').value,
+                weather: document.getElementById('weather').value,
+                mood: document.querySelector('input[name="mood"]:checked').value,
+                category: document.querySelector('input[name="category"]:checked').value,
+                foodName: document.getElementById('foodName').value,
+                calories: parseInt(document.getElementById('calories').value),
+                weight: parseFloat(document.getElementById('weight').value),
+                memo: document.getElementById('memo').value
+            };
+
+            logs.push(newLog);
+            saveData();
+            updateUI();
+            e.target.reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+        });
+
+        function deleteLog(id) {
+            logs = logs.filter(log => log.id !== id);
+            saveData();
+            updateUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('dietLogs', JSON.stringify(logs));
+        }
+
+        function updateUI() {
+            renderList();
+            calculateTodayStats();
+            updateProgress();
+            renderChart();
+        }
+
+        function renderList() {
+            const listEl = document.getElementById('dietList');
+            listEl.innerHTML = '';
+            
+            const sortedLogs = [...logs].sort((a, b) => {
+                if(b.date !== a.date) return new Date(b.date) - new Date(a.date);
+                return b.id - a.id;
+            });
+
+            sortedLogs.forEach(log => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-50 hover:bg-slate-50 transition align-top';
+                tr.innerHTML = `
+                    <td class="py-4">
+                        <div class="text-sm font-bold text-slate-700">${log.date}</div>
+                        <div class="text-xs text-slate-400">${log.weather} ${log.mood || '😊'}</div>
+                    </td>
+                    <td class="py-4">
+                        <span class="px-2 py-1 rounded text-xs ${getCategoryClass(log.category)}">${log.category}</span>
+                    </td>
+                    <td class="py-4">
+                        <div class="text-slate-700 font-medium">${log.foodName}</div>
+                        ${log.memo ? `<div class="text-xs text-slate-500 mt-1 italic">"${log.memo}"</div>` : ''}
+                    </td>
+                    <td class="py-4 text-right font-bold text-blue-600">${log.calories.toLocaleString()} <span class="text-xs font-normal text-slate-400">kcal</span></td>
+                    <td class="py-4 text-right text-slate-600">${log.weight} <span class="text-xs text-slate-400">kg</span></td>
+                    <td class="py-4 text-center">
+                        <button onclick="deleteLog(${log.id})" class="text-slate-300 hover:text-red-500 transition">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                `;
+                listEl.appendChild(tr);
+            });
+        }
+
+        function getCategoryClass(cat) {
+            switch(cat) {
+                case '아침': return 'bg-orange-100 text-orange-600';
+                case '점심': return 'bg-green-100 text-green-600';
+                case '저녁': return 'bg-purple-100 text-purple-600';
+                case '간식': return 'bg-blue-100 text-blue-600';
+                default: return 'bg-slate-100 text-slate-600';
+            }
+        }
+
+        function calculateTodayStats() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayCalories = logs
+                .filter(log => log.date === today)
+                .reduce((sum, log) => sum + log.calories, 0);
+            
+            document.getElementById('todayCalories').innerText = todayCalories.toLocaleString();
+        }
+
+        function updateProgress() {
+            if (logs.length === 0) return;
+            
+            const sortedByDate = [...logs].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const currentWeight = sortedByDate[0].weight;
+            
+            const totalToLose = goals.start - goals.target;
+            const lostSoFar = goals.start - currentWeight;
+            
+            let percentage = (lostSoFar / totalToLose) * 100;
+            percentage = Math.max(0, Math.min(100, percentage)).toFixed(1);
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').innerText = percentage + '%';
+            
+            const gap = (currentWeight - goals.target).toFixed(1);
+            document.getElementById('weightGap').innerText = gap > 0 
+                ? `목표까지 ${gap}kg 남았습니다` 
+                : '목표 체중에 도달했습니다! 축하드려요!';
+        }
+
+        function renderChart() {
+            const canvas = document.getElementById('weightChart');
+            const ctx = canvas.getContext('2d');
+            
+            const weightMap = new Map();
+            [...logs].sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(log => {
+                weightMap.set(log.date, log.weight);
+            });
+
+            const labels = Array.from(weightMap.keys());
+            const data = Array.from(weightMap.values());
+
+            if (weightChart) weightChart.destroy();
+
+            weightChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '체중 (kg)',
+                        data: data,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointBorderColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Settings Modal
+        function openSettings() {
+            document.getElementById('startWeightInput').value = goals.start;
+            document.getElementById('targetWeightInput').value = goals.target;
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            goals.start = parseFloat(document.getElementById('startWeightInput').value) || 0;
+            goals.target = parseFloat(document.getElementById('targetWeightInput').value) || 0;
+            localStorage.setItem('dietGoals', JSON.stringify(goals));
+            updateUI();
+            closeSettings();
+        }
+    </script>
+</body>
+</html>
